@@ -1342,7 +1342,7 @@ class _SecondsView:
         err_msg += "'int' or 'float' without a step (e.g. region.sec[7.5:10])"
         start_s, stop_s = _check_convert_index(index, (int, float), err_msg)
         sr = self._region.sampling_rate
-        start_sample = int(start_s * sr)
+        start_sample = round(start_s * sr)
         stop_sample = None if stop_s is None else round(stop_s * sr)
         return self._region[start_sample:stop_sample]
 
