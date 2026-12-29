@@ -2512,6 +2512,17 @@ def test_region_temporal_slicing(region, slice_, expected_data):
     assert bytes(sub_region) == expected_data
 
 
+@pytest.mark.parametrize("unit,cut", [("millis", 6), ("seconds", 0.006)])
+@pytest.mark.parametrize("direction", [1, -1])
+def test_temporal_slices_share_sample_boundary(unit, cut, direction):
+    # At 44.1 kHz, a 6 ms boundary falls between samples (264.6).
+    region = AudioRegion(bytes(range(256)) * 4, 44100, 1, 1)
+    view = getattr(region, unit)
+    cut *= direction
+    assert bytes(view[:cut]) + bytes(view[cut:]) == bytes(region)
+    assert bytes(view[cut:cut]) == b""
+
+
 @pytest.mark.parametrize(
     "region, slice_, time_shift, expected_data",
     [
